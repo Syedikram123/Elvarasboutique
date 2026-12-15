@@ -1,0 +1,379 @@
+{
+  "products": [
+    {
+      "id": "prod-1",
+      "name": "Aurelia Emerald Zari Maxi Gown",
+      "category": "Dresses",
+      "description": "An artisanal floor-length maxi gown rendered in pure emerald mulberry silk. Features bespoke gold bullion embroidery, sheer illusion neckline, and hand-pleated tiered silhouette.",
+      "details": [
+        "Pure Mulberry Silk & Micro Net",
+        "Intricate gold zardozi and thread embroidery",
+        "Dry clean only",
+        "Concealed side zip closure with fabric buttons"
+      ],
+      "price": 380,
+      "originalPrice": 450,
+      "image": "/src/assets/images/elvara_dress_emerald_1793725998351.jpg",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Emerald Green",
+        "Royal Gold Accent"
+      ],
+      "stockQuantity": 4,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-DRS-001",
+      "featured": true
+    },
+    {
+      "id": "prod-2",
+      "name": "Varanasi Dusty Rose Brocade Saree",
+      "category": "Ethnic Wear",
+      "description": "Masterfully handwoven Banarasi silk saree in vintage dusty rose with antique gold kadhwa zari bootas. Finished with a dramatic woven peacock pallu and matching unstitched blouse piece.",
+      "details": [
+        "100% Handloom Katan Silk",
+        "Antique gold metallic zari weaving",
+        "Includes 0.8m unstitched silk blouse piece",
+        "Silk Mark certified authenticity"
+      ],
+      "price": 420,
+      "originalPrice": 490,
+      "image": "/src/assets/images/elvara_ethnic_saree_1793725999167.jpg",
+      "sizes": [
+        "Free Size (6.3m)"
+      ],
+      "colors": [
+        "Dusty Rose",
+        "Antique Gold"
+      ],
+      "stockQuantity": 2,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-ETH-002",
+      "featured": true
+    },
+    {
+      "id": "prod-3",
+      "name": "Noor Midnight Velvet Lehenga Set",
+      "category": "Lehengas & Sets",
+      "description": "Opulent midnight royal blue micro-velvet lehenga skirt and cropped choli, adorned with fine gota patti and dabka embellishments. Comes with a whisper-light gold embroidered tulle dupatta.",
+      "details": [
+        "Royal Micro Velvet & Italian Tulle",
+        "Hand-embellished dabka, sequins, and threadwork",
+        "Double can-can inner skirt for regal volume",
+        "Bespoke tie-up side tassel latkans"
+      ],
+      "price": 680,
+      "originalPrice": 780,
+      "image": "/src/assets/images/elvara_velvet_lehenga_1793725999858.jpg",
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "Midnight Blue",
+        "Gold Embellished"
+      ],
+      "stockQuantity": 5,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-LHG-003",
+      "featured": true
+    },
+    {
+      "id": "prod-4",
+      "name": "Baroque Pearl & 18K Gold Drop Pendant",
+      "category": "Fine Jewelry & Accessories",
+      "description": "A genuine organic freshwater baroque pearl crowned with hand-hammered 18k gold vermeil and pavé cubic zirconia gemstones. Suspended on a delicate diamond-cut cable chain.",
+      "details": [
+        "Natural AAA Grade Freshwater Baroque Pearl",
+        "18K Gold Vermeil over 925 Sterling Silver",
+        "Chain length: 18 inches with 2-inch extender",
+        "Hypoallergenic and tarnish-resistant"
+      ],
+      "price": 195,
+      "originalPrice": 220,
+      "image": "/src/assets/images/elvara_pearl_jewelry_1793725999199.jpg",
+      "sizes": [
+        "One Size (18\"-20\")"
+      ],
+      "colors": [
+        "Natural Pearl & Gold"
+      ],
+      "stockQuantity": 1,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-JWL-004",
+      "featured": true
+    },
+    {
+      "id": "prod-5",
+      "name": "Chandramukhi Organza Fluted Midi Dress",
+      "category": "Dresses",
+      "description": "Ethereal champagne fluted midi dress sculpted in silk organza with tonal floral filigree. Features romantic bishop sleeves, a cinched sash waist, and lined cupro skirt.",
+      "details": [
+        "Pure Silk Organza overlay with Bemberg cupro lining",
+        "Hand-pleated cuffs and mandarin collar",
+        "Removable tonal sash belt",
+        "Side seam pockets"
+      ],
+      "price": 320,
+      "image": "/src/assets/images/elvara_hero_boutique_1793725997776.jpg",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "Champagne Ivory",
+        "Blush Tint"
+      ],
+      "stockQuantity": 7,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-DRS-005",
+      "featured": false
+    },
+    {
+      "id": "prod-6",
+      "name": "Kashmir Tilla Embroidered Pashmina Kurta",
+      "category": "Ethnic Wear",
+      "description": "A bespoke winter ethnic tunic crafted from pure Cashmere Pashmina, hand-embroidered by master artisans in Srinagar using traditional metallic tilla needlework along the neckline and cuffs.",
+      "details": [
+        "100% Certified Cashmere Pashmina wool",
+        "Authentic Kashmiri silver-gold tilla embroidery",
+        "Tailored straight cut with side slits",
+        "Heirloom quality keepsake"
+      ],
+      "price": 490,
+      "image": "/src/assets/images/elvara_ethnic_saree_1793725999167.jpg",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Ivory Cashmere",
+        "Charcoal Frost"
+      ],
+      "stockQuantity": 3,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-ETH-006",
+      "featured": false
+    },
+    {
+      "id": "prod-7",
+      "name": "Gulabi Raw Silk Festive Sharara Suit",
+      "category": "Lehengas & Sets",
+      "description": "A vibrant coral-rose raw silk peplum top paired with heavily flared kalidar sharara trousers and a scalloped organza dupatta with gota borders.",
+      "details": [
+        "Raw Silk with Mulmul cotton lining",
+        "Flared kalidar trousers with elasticated waist",
+        "Scalloped hemline with mirror-work accents",
+        "Dry clean only"
+      ],
+      "price": 460,
+      "image": "/src/assets/images/elvara_velvet_lehenga_1793725999858.jpg",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "Coral Rose",
+        "Tangerine Accent"
+      ],
+      "stockQuantity": 6,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-LHG-007",
+      "featured": false
+    },
+    {
+      "id": "prod-8",
+      "name": "Kundan & Green Tourmaline Meenakari Jhumkas",
+      "category": "Fine Jewelry & Accessories",
+      "description": "Regal bridal earrings handcrafted in brass with 22k gold micron plating, featuring uncut polki stones, reverse meenakari enameling, and natural tourmaline droplet beads.",
+      "details": [
+        "Handcrafted uncut glass polki & brass",
+        "Authentic Jaipur meenakari hand-painted back",
+        "Weight: 26g per pair",
+        "Push back clasp with security rubber stopper"
+      ],
+      "price": 160,
+      "image": "/src/assets/images/elvara_pearl_jewelry_1793725999199.jpg",
+      "sizes": [
+        "One Size (7.5cm)"
+      ],
+      "colors": [
+        "Gold & Tourmaline Green"
+      ],
+      "stockQuantity": 8,
+      "lowStockThreshold": 3,
+      "isAvailable": true,
+      "sku": "ELV-JWL-008",
+      "featured": false
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-admin",
+      "name": "Elvara Boutique Admin",
+      "email": "admin@elvara.com",
+      "password": "admin123",
+      "role": "admin",
+      "phone": "+1 (555) 438-9201",
+      "address": "Boutique Atelier, 420 High Fashion Row",
+      "city": "New York",
+      "postalCode": "10021",
+      "createdAt": "2026-01-15T09:00:00Z"
+    },
+    {
+      "id": "usr-1",
+      "name": "Aria Montgomery",
+      "email": "aria.m@example.com",
+      "password": "customer123",
+      "role": "customer",
+      "phone": "+1 (555) 872-4190",
+      "address": "742 Evergreen Terrace, Apt 4B",
+      "city": "San Francisco",
+      "postalCode": "94107",
+      "createdAt": "2026-02-10T14:30:00Z"
+    },
+    {
+      "id": "usr-2",
+      "name": "Devika Sharma",
+      "email": "devika.s@example.com",
+      "password": "customer123",
+      "role": "customer",
+      "phone": "+1 (555) 321-7890",
+      "address": "88 Lotus Pavilion Way",
+      "city": "Chicago",
+      "postalCode": "60611",
+      "createdAt": "2026-02-28T11:15:00Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-1001",
+      "orderNumber": "ELV-1001",
+      "userId": "usr-1",
+      "customerName": "Aria Montgomery",
+      "customerEmail": "aria.m@example.com",
+      "customerPhone": "+1 (555) 872-4190",
+      "deliveryDetails": {
+        "fullName": "Aria Montgomery",
+        "email": "aria.m@example.com",
+        "phone": "+1 (555) 872-4190",
+        "streetAddress": "742 Evergreen Terrace, Apt 4B",
+        "city": "San Francisco",
+        "state": "CA",
+        "postalCode": "94107",
+        "deliveryNotes": "Please ring bell 4B or leave with door attendant."
+      },
+      "items": [
+        {
+          "productId": "prod-1",
+          "name": "Aurelia Emerald Zari Maxi Gown",
+          "image": "/src/assets/images/elvara_dress_emerald_1793725998351.jpg",
+          "price": 380,
+          "quantity": 1,
+          "size": "M",
+          "color": "Emerald Green"
+        }
+      ],
+      "subtotal": 380,
+      "shippingFee": 0,
+      "tax": 30.4,
+      "total": 410.4,
+      "paymentMethod": "Credit/Debit Card",
+      "paymentStatus": "Paid",
+      "orderStatus": "Delivered",
+      "createdAt": "2026-10-24T10:14:00Z",
+      "updatedAt": "2026-10-28T16:00:00Z",
+      "timeline": [
+        {
+          "status": "Pending",
+          "timestamp": "2026-10-24 10:14 AM",
+          "note": "Order placed & payment verified."
+        },
+        {
+          "status": "Processing",
+          "timestamp": "2026-10-24 02:30 PM",
+          "note": "Garment passed atelier quality inspection."
+        },
+        {
+          "status": "Shipped",
+          "timestamp": "2026-10-25 11:00 AM",
+          "note": "Dispatched via Express Courier (Tracking: ELV-EX-9921)."
+        },
+        {
+          "status": "Delivered",
+          "timestamp": "2026-10-28 04:00 PM",
+          "note": "Package delivered safely to recipient."
+        }
+      ]
+    },
+    {
+      "id": "ord-1002",
+      "orderNumber": "ELV-1002",
+      "userId": "usr-2",
+      "customerName": "Devika Sharma",
+      "customerEmail": "devika.s@example.com",
+      "customerPhone": "+1 (555) 321-7890",
+      "deliveryDetails": {
+        "fullName": "Devika Sharma",
+        "email": "devika.s@example.com",
+        "phone": "+1 (555) 321-7890",
+        "streetAddress": "88 Lotus Pavilion Way",
+        "city": "Chicago",
+        "state": "IL",
+        "postalCode": "60611",
+        "deliveryNotes": "Evening delivery preferred."
+      },
+      "items": [
+        {
+          "productId": "prod-3",
+          "name": "Noor Midnight Velvet Lehenga Set",
+          "image": "/src/assets/images/elvara_velvet_lehenga_1793725999858.jpg",
+          "price": 680,
+          "quantity": 1,
+          "size": "S",
+          "color": "Midnight Blue"
+        }
+      ],
+      "subtotal": 680,
+      "shippingFee": 0,
+      "tax": 54.4,
+      "total": 734.4,
+      "paymentMethod": "UPI",
+      "paymentStatus": "Paid",
+      "orderStatus": "Processing",
+      "createdAt": "2026-11-01T09:20:00Z",
+      "updatedAt": "2026-11-01T15:45:00Z",
+      "timeline": [
+        {
+          "status": "Pending",
+          "timestamp": "2026-11-01 09:20 AM",
+          "note": "Order placed by customer."
+        },
+        {
+          "status": "Processing",
+          "timestamp": "2026-11-01 03:45 PM",
+          "note": "Handcrafted finishing and custom pressing underway."
+        }
+      ]
+    }
+  ]
+}
