@@ -38,13 +38,14 @@ The production bundle is generated in the dist folder.
 
 ## Deploying to Vercel
 
-The repository includes a Vercel rewrite that sends `/api/*` requests to the Render API at `https://elvara-api.onrender.com`. The frontend can therefore use the same-origin `/api` URL without exposing API credentials in the browser.
+The storefront and Express API deploy together to Vercel. The API function in `api/[...path].js` handles `/api/*`, and production frontend requests always use the same-origin `/api` path.
 
 1. Create a Neon Postgres project and copy its connection string.
-2. Deploy the Render Blueprint from this repository. Set `DATABASE_URL` to the Neon connection string, then provide a production `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters). Render generates `JWT_SECRET` from the Blueprint.
-3. Import this repository into Vercel and deploy with the included `vercel.json`. Do not override `VITE_API_URL` in Vercel; the default `/api` path uses the rewrite.
+2. Import this repository into Vercel.
+3. In the Vercel project's production environment variables, set `DATABASE_URL`, a unique `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (at least 12 characters). If Vercel's Neon integration supplies `DATABASE_URL`, use that value.
+4. Deploy or redeploy. Do not set `VITE_API_URL` in Vercel; production always calls the local `/api` function.
 
-The Render service must be deployed and its database configured before sign-in, registration, or other API features will work on the Vercel site. If the Render service URL changes, update the API rewrite in `vercel.json`.
+No separate Render API service is required for Vercel. The database and production admin credentials must be configured before sign-in or registration will work.
 
 ## Environment variables
 
@@ -57,7 +58,7 @@ The app reads the following values from a .env file:
 - ADMIN_PASSWORD=your-unique-password-at-least-12-characters (required in production)
 - VITE_API_URL=http://localhost:4000/api
 
-Locally, the API defaults to SQLite and the frontend proxies `/api` to `http://localhost:4000`. Production uses Postgres via `DATABASE_URL`.
+Locally, the API defaults to SQLite and the frontend can use `VITE_API_URL` to call the local API. Vercel production uses Postgres via `DATABASE_URL`.
 
 ## API overview
 

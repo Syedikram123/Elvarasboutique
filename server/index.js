@@ -106,6 +106,10 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use((req, res, next) => {
+  dbStore.ready.then(() => next()).catch(next);
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
@@ -566,7 +570,7 @@ app.get('/api/orders/:id/invoice', verifyToken, asyncRoute(async (req, res) => {
   }
 }));
 
-if (config.nodeEnv === 'production') {
+if (config.nodeEnv === 'production' && !process.env.VERCEL) {
   const distDir = path.resolve(__dirname, '..', 'dist');
 
   if (fs.existsSync(distDir)) {
@@ -599,7 +603,11 @@ const startServer = async () => {
   });
 };
 
-startServer().catch((error) => {
-  console.error('Unable to initialize the database:', error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  startServer().catch((error) => {
+    console.error('Unable to initialize the database:', error);
+    process.exitCode = 1;
+  });
+}
+
+export default app;

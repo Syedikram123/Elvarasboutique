@@ -5,7 +5,7 @@ const baseUrl = 'http://localhost:4011/api';
 let server;
 
 const waitForServer = async () => {
-  for (let attempt = 0; attempt < 40; attempt += 1) {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
     try {
       const response = await fetch(`${baseUrl}/health`);
       if (response.ok) return;

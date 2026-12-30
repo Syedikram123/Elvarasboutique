@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const DEFAULT_PORT = 4000;
-const nodeEnv = process.env.NODE_ENV || 'development';
+const nodeEnv = process.env.NODE_ENV || (process.env.VERCEL ? 'production' : 'development');
 const jwtSecret = process.env.JWT_SECRET;
 const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const adminPassword = process.env.ADMIN_PASSWORD || '';
