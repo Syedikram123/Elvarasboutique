@@ -36,15 +36,28 @@ Run:
 
 The production bundle is generated in the dist folder.
 
+## Deploying to Vercel
+
+The repository includes a Vercel rewrite that sends `/api/*` requests to the Render API at `https://elvara-api.onrender.com`. The frontend can therefore use the same-origin `/api` URL without exposing API credentials in the browser.
+
+1. Create a Neon Postgres project and copy its connection string.
+2. Deploy the Render Blueprint from this repository. Set `DATABASE_URL` to the Neon connection string, then provide a production `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters). Render generates `JWT_SECRET` from the Blueprint.
+3. Import this repository into Vercel and deploy with the included `vercel.json`. Do not override `VITE_API_URL` in Vercel; the default `/api` path uses the rewrite.
+
+The Render service must be deployed and its database configured before sign-in, registration, or other API features will work on the Vercel site. If the Render service URL changes, update the API rewrite in `vercel.json`.
+
 ## Environment variables
 
 The app reads the following values from a .env file:
 
 - PORT=4000
 - JWT_SECRET=your-production-secret
+- DATABASE_URL=your-Neon-Postgres-connection-string (required in production)
+- ADMIN_EMAIL=your-production-admin-email (required in production)
+- ADMIN_PASSWORD=your-unique-password-at-least-12-characters (required in production)
 - VITE_API_URL=http://localhost:4000/api
 
-For deployment, set VITE_API_URL to your deployed API origin, or keep it as /api when frontend and backend are served together under the same origin.
+Locally, the API defaults to SQLite and the frontend proxies `/api` to `http://localhost:4000`. Production uses Postgres via `DATABASE_URL`.
 
 ## API overview
 
@@ -59,6 +72,5 @@ For deployment, set VITE_API_URL to your deployed API origin, or keep it as /api
 
 ## Notes
 
-- The backend currently uses a JSON file for persistence (data/elvara-db.json) for local/demo readiness.
-- For production, replace this with a real database such as PostgreSQL or MongoDB.
+- The backend seeds the demo products, users, and orders into an empty database. Demo customer sign-in: `aria.m@example.com` / `customer123`.
 - Payment processing is currently mocked and should be replaced by a real provider such as Stripe or Razorpay.

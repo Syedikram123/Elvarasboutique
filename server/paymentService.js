@@ -33,8 +33,8 @@ const sendInvoiceEmail = ({ customerEmail, orderNumber, total, paymentReference,
   };
 };
 
-export const creditAdminAccount = ({ amount, paymentReference, paymentMethod, customerEmail, provider = 'mock' }) => {
-  const users = dbStore.getUsers();
+export const creditAdminAccount = async ({ amount, paymentReference, paymentMethod, customerEmail, provider = 'mock' }) => {
+  const users = await dbStore.getUsers();
   const adminUser = users.find((user) => user.role === 'admin');
 
   if (!adminUser) {
@@ -55,7 +55,7 @@ export const creditAdminAccount = ({ amount, paymentReference, paymentMethod, cu
       : user
   ));
 
-  dbStore.saveUsers(updatedUsers);
+  await dbStore.saveUsers(updatedUsers);
 
   const paymentEntry = {
     id: paymentReference,
@@ -69,7 +69,7 @@ export const creditAdminAccount = ({ amount, paymentReference, paymentMethod, cu
     receivedAt: new Date().toISOString(),
   };
 
-  dbStore.addPayment(paymentEntry);
+  await dbStore.addPayment(paymentEntry);
 
   return {
     credited: true,
@@ -116,7 +116,7 @@ export const authorizePayment = async ({ amount, currency = 'USD', paymentMethod
       };
 
       if (result.ok && result.status !== 'pending') {
-        result.settlement = creditAdminAccount({
+        result.settlement = await creditAdminAccount({
           amount: result.amount,
           paymentReference: result.paymentReference,
           paymentMethod: result.paymentMethod,
@@ -140,7 +140,7 @@ export const authorizePayment = async ({ amount, currency = 'USD', paymentMethod
       }
 
       const mockResult = buildMockAuthorization({ amount, currency, paymentMethod });
-      mockResult.settlement = creditAdminAccount({
+      mockResult.settlement = await creditAdminAccount({
         amount: mockResult.amount,
         paymentReference: mockResult.paymentReference,
         paymentMethod: mockResult.paymentMethod,
@@ -159,7 +159,7 @@ export const authorizePayment = async ({ amount, currency = 'USD', paymentMethod
   }
 
   const mockResult = buildMockAuthorization({ amount, currency, paymentMethod });
-  mockResult.settlement = creditAdminAccount({
+  mockResult.settlement = await creditAdminAccount({
     amount: mockResult.amount,
     paymentReference: mockResult.paymentReference,
     paymentMethod: mockResult.paymentMethod,

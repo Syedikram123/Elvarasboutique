@@ -52,17 +52,20 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
-const readDb = () => ({
-  products: dbStore.getProducts(),
-  users: dbStore.getUsers(),
-  orders: dbStore.getOrders(),
-});
-
-const writeDb = (db) => {
-  dbStore.saveProducts(db.products);
-  dbStore.saveUsers(db.users);
-  dbStore.saveOrders(db.orders);
+const asyncRoute = (handler) => (req, res, next) => {
+  Promise.resolve(handler(req, res, next)).catch(next);
 };
+
+const readDb = async () => {
+  const [products, users, orders] = await Promise.all([
+    dbStore.getProducts(),
+    dbStore.getUsers(),
+    dbStore.getOrders(),
+  ]);
+  return { products, users, orders };
+};
+
+const writeDb = async (db) => dbStore.saveAll(db);
 
 const ORDER_STATUSES = new Set(['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled']);
 
@@ -112,13 +115,13 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.get('/api/products', (req, res) => {
-  const db = readDb();
+app.get('/api/products', asyncRoute(async (req, res) => {
+  const db = await readDb();
   res.json(db.products);
-});
+}));
 
-app.get('/api/products/:id', (req, res) => {
-  const db = readDb();
+app.get('/api/products/:id', asyncRoute(async (req, res) => {
+  const db = await readDb();
   const product = db.products.find((item) => item.id === req.params.id);
 
   if (!product) {
@@ -126,10 +129,10 @@ app.get('/api/products/:id', (req, res) => {
   }
 
   return res.json(product);
-});
+}));
 
-app.post('/api/products', verifyToken, requireAdmin, (req, res) => {
-  const db = readDb();
+app.post('/api/products', verifyToken, requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const payload = req.body || {};
 
   const price = parsePositiveNumber(payload.price);
@@ -158,13 +161,13 @@ app.post('/api/products', verifyToken, requireAdmin, (req, res) => {
   };
 
   db.products.unshift(newProduct);
-  writeDb(db);
+  await writeDb(db);
 
   res.status(201).json(newProduct);
-});
+}));
 
-app.put('/api/products/:id', verifyToken, requireAdmin, (req, res) => {
-  const db = readDb();
+app.put('/api/products/:id', verifyToken, requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const index = db.products.findIndex((item) => item.id === req.params.id);
 
   if (index === -1) {
@@ -196,12 +199,12 @@ app.put('/api/products/:id', verifyToken, requireAdmin, (req, res) => {
     isAvailable: nextStock > 0 && payload.isAvailable !== false,
   };
 
-  writeDb(db);
+  await writeDb(db);
   res.json(db.products[index]);
-});
+}));
 
-app.delete('/api/products/:id', verifyToken, requireAdmin, (req, res) => {
-  const db = readDb();
+app.delete('/api/products/:id', verifyToken, requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const productIndex = db.products.findIndex((item) => item.id === req.params.id);
 
   if (productIndex === -1) {
@@ -209,21 +212,21 @@ app.delete('/api/products/:id', verifyToken, requireAdmin, (req, res) => {
   }
 
   const [deletedProduct] = db.products.splice(productIndex, 1);
-  writeDb(db);
+  await writeDb(db);
 
   res.json({
     message: 'Product deleted successfully',
     deletedProduct
   });
-});
+}));
 
-app.get('/api/users', verifyToken, requireAdmin, (req, res) => {
-  const db = readDb();
+app.get('/api/users', verifyToken, requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDb();
   res.json(db.users.map((user) => sanitizeUser(user)));
-});
+}));
 
-app.post('/api/users/register', async (req, res) => {
-  const db = readDb();
+app.post('/api/users/register', asyncRoute(async (req, res) => {
+  const db = await readDb();
   const payload = req.body || {};
 
   const name = typeof payload.name === 'string' ? payload.name.trim() : '';
@@ -257,7 +260,7 @@ app.post('/api/users/register', async (req, res) => {
   };
 
   db.users.push(newUser);
-  writeDb(db);
+  await writeDb(db);
 
   const token = createToken(newUser);
   res.status(201).json({
@@ -265,10 +268,10 @@ app.post('/api/users/register', async (req, res) => {
     token,
     message: 'User registered successfully.'
   });
-});
+}));
 
-app.post('/api/users/login', async (req, res) => {
-  const db = readDb();
+app.post('/api/users/login', asyncRoute(async (req, res) => {
+  const db = await readDb();
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
   const requestedRole = req.body?.requestedRole;
@@ -319,10 +322,10 @@ app.post('/api/users/login', async (req, res) => {
     token,
     message: 'Logged in successfully.'
   });
-});
+}));
 
-app.get('/api/users/me', verifyToken, (req, res) => {
-  const db = readDb();
+app.get('/api/users/me', verifyToken, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const user = db.users.find((entry) => entry.id === req.user.id || entry.email === req.user.email);
 
   if (!user) {
@@ -330,10 +333,10 @@ app.get('/api/users/me', verifyToken, (req, res) => {
   }
 
   return res.json({ user: sanitizeUser(user) });
-});
+}));
 
-app.get('/api/orders', verifyToken, (req, res) => {
-  const db = readDb();
+app.get('/api/orders', verifyToken, asyncRoute(async (req, res) => {
+  const db = await readDb();
 
   if (req.user.role === 'admin') {
     return res.json(db.orders);
@@ -344,10 +347,10 @@ app.get('/api/orders', verifyToken, (req, res) => {
   });
 
   return res.json(ownOrders);
-});
+}));
 
-app.post('/api/orders', async (req, res) => {
-  const db = readDb();
+app.post('/api/orders', asyncRoute(async (req, res) => {
+  const db = await readDb();
   const payload = req.body || {};
 
   if (!payload.userId || !Array.isArray(payload.items) || payload.items.length === 0 || !payload.deliveryDetails) {
@@ -426,7 +429,7 @@ app.post('/api/orders', async (req, res) => {
   };
 
   db.orders.unshift(newOrder);
-  writeDb(db);
+  await writeDb(db);
 
   try {
     const emailResult = await sendInvoiceEmail(newOrder);
@@ -440,7 +443,7 @@ app.post('/api/orders', async (req, res) => {
       },
     };
     db.orders[0] = newOrder;
-    writeDb(db);
+    await writeDb(db);
   } catch (error) {
     newOrder.confirmation = {
       ...newOrder.confirmation,
@@ -452,14 +455,14 @@ app.post('/api/orders', async (req, res) => {
       },
     };
     db.orders[0] = newOrder;
-    writeDb(db);
+    await writeDb(db);
   }
 
   res.status(201).json(newOrder);
-});
+}));
 
-app.patch('/api/orders/:id/status', verifyToken, requireAdmin, (req, res) => {
-  const db = readDb();
+app.patch('/api/orders/:id/status', verifyToken, requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const orderIndex = db.orders.findIndex((item) => item.id === req.params.id);
 
   if (orderIndex === -1) {
@@ -485,11 +488,11 @@ app.patch('/api/orders/:id/status', verifyToken, requireAdmin, (req, res) => {
     note
   });
 
-  writeDb(db);
+  await writeDb(db);
   res.json(currentOrder);
-});
+}));
 
-app.post('/api/payments/checkout', async (req, res) => {
+app.post('/api/payments/checkout', asyncRoute(async (req, res) => {
   const { amount, currency = 'USD', paymentMethod = 'Credit/Debit Card', customerEmail, orderNumber } = req.body || {};
   const parsedAmount = parsePositiveNumber(amount);
 
@@ -511,22 +514,22 @@ app.post('/api/payments/checkout', async (req, res) => {
     const message = error instanceof Error ? error.message : 'Payment authorization failed.';
     return res.status(502).json({ message });
   }
-});
+}));
 
-app.get('/api/admin/payments', verifyToken, requireAdmin, (req, res) => {
-  const db = readDb();
+app.get('/api/admin/payments', verifyToken, requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const adminUser = db.users.find((user) => user.role === 'admin');
-  const payments = dbStore.getPayments();
+  const payments = await dbStore.getPayments();
 
   return res.json({
     adminUser: adminUser ? sanitizeUser(adminUser) : null,
     walletBalance: adminUser?.walletBalance || 0,
     payments,
   });
-});
+}));
 
-app.get('/api/dashboard', verifyToken, requireAdmin, (req, res) => {
-  const db = readDb();
+app.get('/api/dashboard', verifyToken, requireAdmin, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const totalRevenue = db.orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
   const totalOrders = db.orders.length;
   const lowStockProducts = db.products.filter((product) => product.stockQuantity <= product.lowStockThreshold);
@@ -538,10 +541,10 @@ app.get('/api/dashboard', verifyToken, requireAdmin, (req, res) => {
     lowStockProducts: lowStockProducts.length,
     products: db.products
   });
-});
+}));
 
-app.get('/api/orders/:id/invoice', verifyToken, async (req, res) => {
-  const db = readDb();
+app.get('/api/orders/:id/invoice', verifyToken, asyncRoute(async (req, res) => {
+  const db = await readDb();
   const order = db.orders.find((item) => item.id === req.params.id);
 
   if (!order) {
@@ -561,7 +564,7 @@ app.get('/api/orders/:id/invoice', verifyToken, async (req, res) => {
   } catch (error) {
     return res.status(500).json({ message: 'Unable to generate the invoice PDF.' });
   }
-});
+}));
 
 if (config.nodeEnv === 'production') {
   const distDir = path.resolve(__dirname, '..', 'dist');
@@ -581,6 +584,22 @@ if (config.nodeEnv === 'production') {
   }
 }
 
-app.listen(config.port, () => {
-  console.log(`Elvara API running on http://localhost:${config.port}`);
+app.use((error, req, res, next) => {
+  console.error('API request failed:', error);
+  if (res.headersSent) {
+    return next(error);
+  }
+  return res.status(500).json({ message: 'An unexpected server error occurred.' });
+});
+
+const startServer = async () => {
+  await dbStore.ready;
+  app.listen(config.port, () => {
+    console.log(`Elvara API running on http://localhost:${config.port}`);
+  });
+};
+
+startServer().catch((error) => {
+  console.error('Unable to initialize the database:', error);
+  process.exitCode = 1;
 });

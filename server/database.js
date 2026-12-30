@@ -1,120 +1,173 @@
 import Database from 'better-sqlite3';
+import { neon } from '@neondatabase/serverless';
+import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import bcrypt from 'bcryptjs';
+import { config } from './config.js';
 import { mockProducts, mockUsers, mockOrders } from './mockData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dataDir = path.join(__dirname, '..', 'data');
-const dbPath = path.join(dataDir, 'elvara.sqlite');
+const databaseUrl = config.databaseUrl;
 
-fs.mkdirSync(dataDir, { recursive: true });
-
-const db = new Database(dbPath);
-
-db.pragma('journal_mode = WAL');
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS products (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS users (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS orders (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS payments (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL
-  );
-`);
-
-const seedData = () => {
-  const seededUsers = mockUsers.map((user) => ({
+const getSeededUsers = () => mockUsers.map((user) => {
+  const useProductionAdmin = config.nodeEnv === 'production' && user.role === 'admin';
+  return {
     ...user,
-    password: user.password ? bcrypt.hashSync(user.password, 10) : '',
-  }));
+    email: useProductionAdmin ? config.adminEmail : user.email,
+    password: bcrypt.hashSync(useProductionAdmin ? config.adminPassword : user.password, 10),
+  };
+});
 
-  const insertProduct = db.prepare('INSERT OR IGNORE INTO products (id, data) VALUES (?, ?)');
-  const insertUser = db.prepare('INSERT OR IGNORE INTO users (id, data) VALUES (?, ?)');
-  const insertOrder = db.prepare('INSERT OR IGNORE INTO orders (id, data) VALUES (?, ?)');
-  const insertPayment = db.prepare('INSERT OR IGNORE INTO payments (id, data) VALUES (?, ?)');
-
-  const seed = db.transaction(() => {
-    for (const product of mockProducts) {
-      insertProduct.run(product.id, JSON.stringify(product));
-    }
-
-    for (const user of seededUsers) {
-      insertUser.run(user.id, JSON.stringify(user));
-    }
-
-    for (const order of mockOrders) {
-      insertOrder.run(order.id, JSON.stringify(order));
-    }
-  });
-
-  seed();
+const saveRows = (db, table, items) => {
+  db.exec(`DELETE FROM ${table}`);
+  const stmt = db.prepare(`INSERT INTO ${table} (id, data) VALUES (?, ?)`);
+  for (const item of items) {
+    stmt.run(item.id, JSON.stringify(item));
+  }
 };
 
-seedData();
+const createSqliteStore = () => {
+  fs.mkdirSync(dataDir, { recursive: true });
+  const db = new Database(path.join(dataDir, 'elvara.sqlite'));
 
-export const dbStore = {
-  getProducts: () => db.prepare('SELECT data FROM products ORDER BY rowid DESC').all().map((row) => JSON.parse(row.data)),
-  getUsers: () => db.prepare('SELECT data FROM users ORDER BY rowid DESC').all().map((row) => JSON.parse(row.data)),
-  getOrders: () => db.prepare('SELECT data FROM orders ORDER BY rowid DESC').all().map((row) => JSON.parse(row.data)),
-  getPayments: () => db.prepare('SELECT data FROM payments ORDER BY rowid DESC').all().map((row) => JSON.parse(row.data)),
+  db.pragma('journal_mode = WAL');
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS products (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS payments (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL
+    );
+  `);
 
-  saveProducts: (products) => {
-    db.exec('DELETE FROM products');
-    const stmt = db.prepare('INSERT INTO products (id, data) VALUES (?, ?)');
-    for (const product of products) {
-      stmt.run(product.id, JSON.stringify(product));
+  const seededUsers = getSeededUsers();
+  const insertSeed = (table, items) => {
+    const stmt = db.prepare(`INSERT OR IGNORE INTO ${table} (id, data) VALUES (?, ?)`);
+    for (const item of items) {
+      stmt.run(item.id, JSON.stringify(item));
     }
-  },
+  };
+  insertSeed('products', mockProducts);
+  insertSeed('users', seededUsers);
+  insertSeed('orders', mockOrders);
 
-  saveUsers: (users) => {
-    db.exec('DELETE FROM users');
-    const stmt = db.prepare('INSERT INTO users (id, data) VALUES (?, ?)');
-    for (const user of users) {
-      stmt.run(user.id, JSON.stringify(user));
-    }
-  },
+  const getRows = (table) => db.prepare(`SELECT data FROM ${table} ORDER BY rowid DESC`)
+    .all()
+    .map((row) => JSON.parse(row.data));
 
-  saveOrders: (orders) => {
-    db.exec('DELETE FROM orders');
-    const stmt = db.prepare('INSERT INTO orders (id, data) VALUES (?, ?)');
-    for (const order of orders) {
-      stmt.run(order.id, JSON.stringify(order));
-    }
-  },
-
-  savePayments: (payments) => {
-    db.exec('DELETE FROM payments');
-    const stmt = db.prepare('INSERT INTO payments (id, data) VALUES (?, ?)');
-    for (const payment of payments) {
-      stmt.run(payment.id, JSON.stringify(payment));
-    }
-  },
-
-  addPayment: (payment) => {
-    const existing = db.prepare('SELECT 1 FROM payments WHERE id = ?').get(payment.id);
-    if (existing) {
+  return {
+    ready: Promise.resolve(),
+    getProducts: () => getRows('products'),
+    getUsers: () => getRows('users'),
+    getOrders: () => getRows('orders'),
+    getPayments: () => getRows('payments'),
+    saveProducts: (items) => saveRows(db, 'products', items),
+    saveUsers: (items) => saveRows(db, 'users', items),
+    saveOrders: (items) => saveRows(db, 'orders', items),
+    saveAll: ({ products, users, orders }) => {
+      const save = db.transaction(() => {
+        saveRows(db, 'products', products);
+        saveRows(db, 'users', users);
+        saveRows(db, 'orders', orders);
+      });
+      save();
+    },
+    savePayments: (items) => saveRows(db, 'payments', items),
+    addPayment: (payment) => {
+      const existing = db.prepare('SELECT 1 FROM payments WHERE id = ?').get(payment.id);
+      if (!existing) {
+        db.prepare('INSERT INTO payments (id, data) VALUES (?, ?)').run(payment.id, JSON.stringify(payment));
+      }
       return payment;
-    }
-
-    db.prepare('INSERT INTO payments (id, data) VALUES (?, ?)').run(payment.id, JSON.stringify(payment));
-    return payment;
-  },
+    },
+  };
 };
 
-export default db;
+const createNeonStore = () => {
+  const sql = neon(databaseUrl);
+  const tables = ['products', 'users', 'orders', 'payments'];
+  const jsonRows = (items) => JSON.stringify(items.map((item) => ({ id: item.id, data: item })));
+
+  const replaceRows = async (rowsByTable) => {
+    const queries = [];
+    for (const [table, items] of Object.entries(rowsByTable)) {
+      queries.push(sql.query(`DELETE FROM ${table}`));
+      if (items.length) {
+        queries.push(sql.query(
+          `INSERT INTO ${table} (id, data) SELECT id, data FROM jsonb_to_recordset($1::jsonb) AS records(id text, data jsonb)`,
+          [jsonRows(items)],
+        ));
+      }
+    }
+    await sql.transaction(queries);
+  };
+
+  const insertSeedRows = async (table, items) => {
+    await sql.query(
+      `INSERT INTO ${table} (id, data) SELECT id, data FROM jsonb_to_recordset($1::jsonb) AS records(id text, data jsonb) ON CONFLICT (id) DO NOTHING`,
+      [jsonRows(items)],
+    );
+  };
+
+  const getRows = async (table) => {
+    const rows = await sql.query(`SELECT data FROM ${table} ORDER BY sequence_id DESC`);
+    return rows.map((row) => row.data);
+  };
+
+  const ready = (async () => {
+    await Promise.all(tables.map((table) => sql.query(
+      `CREATE TABLE IF NOT EXISTS ${table} (
+        id TEXT PRIMARY KEY,
+        data JSONB NOT NULL,
+        sequence_id BIGSERIAL NOT NULL
+      )`,
+    )));
+
+    const seededUsers = getSeededUsers();
+    await Promise.all([
+      insertSeedRows('products', mockProducts),
+      insertSeedRows('users', seededUsers),
+      insertSeedRows('orders', mockOrders),
+    ]);
+  })();
+
+  return {
+    ready,
+    getProducts: () => getRows('products'),
+    getUsers: () => getRows('users'),
+    getOrders: () => getRows('orders'),
+    getPayments: () => getRows('payments'),
+    saveProducts: (items) => replaceRows({ products: items }),
+    saveUsers: (items) => replaceRows({ users: items }),
+    saveOrders: (items) => replaceRows({ orders: items }),
+    saveAll: (data) => replaceRows({
+      products: data.products,
+      users: data.users,
+      orders: data.orders,
+    }),
+    savePayments: (items) => replaceRows({ payments: items }),
+    addPayment: async (payment) => {
+      await sql.query(
+        'INSERT INTO payments (id, data) VALUES ($1, $2::jsonb) ON CONFLICT (id) DO NOTHING',
+        [payment.id, JSON.stringify(payment)],
+      );
+      return payment;
+    },
+  };
+};
+
+export const dbStore = databaseUrl ? createNeonStore() : createSqliteStore();
+export default dbStore;
